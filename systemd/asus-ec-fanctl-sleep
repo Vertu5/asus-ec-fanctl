@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# systemd-sleep hook: cleanly restart asus-ec-fanctl after suspend/resume
+# so EC fan control resumes cleanly if it was active before suspend.
+set -euo pipefail
+
+case "${1:-}" in
+  post)
+    if systemctl is-active --quiet asus-ec-fanctl.service; then
+      systemctl restart asus-ec-fanctl.service
+    fi
+    ;;
+esac

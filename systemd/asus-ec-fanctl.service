@@ -1,0 +1,13 @@
+[Unit]
+Description=ASUS EC Dual-Fan Controller (ST83/ST84)
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStartPre=/sbin/modprobe acpi_call
+ExecStart=/usr/local/bin/asus-ec-fanctl daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
