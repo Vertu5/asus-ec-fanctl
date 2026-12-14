@@ -53,7 +53,7 @@ Disassembling the `UX8402ZE` ACPI DSDT revealed two facts (full details in [docs
 ## Quickstart
 
 ```bash
-git clone https://github.com/<your-username>/asus-ec-fanctl.git
+git clone https://github.com/Vertu5/asus-ec-fanctl.git
 cd asus-ec-fanctl
 
 # 1. Optional: test strictly read-only before installing anything
