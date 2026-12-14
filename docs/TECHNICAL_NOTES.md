@@ -36,19 +36,19 @@ Extracting and disassembling the runtime ACPI tables (`DSDT` and `SSDT1..23`) ex
    - `0x00110014` gates on `RRAM(0xCC, 0x10) & 0x02` (dual-fan flag), which evaluates true (`0x8b`), then triggers the exact same bit as `0x00110013`.
    - Neither `0x00110024` nor `0x00110025` (ROG custom fan curve WMI IDs) exists in the DSDT.
 
-3. **Hidden per-fan EC PWM methods (`ST83` / `ST84`) and EC GPU sensor (`STCC`):**
+3. **Hidden per-fan EC PWM methods (`ST83` / `ST84`) and EC GPU thermal limit (`STCC`):**
    - `\_SB.PC00.LPCB.EC0.ST83(fan_idx)` (`CMD=0xFF, EDA1=0x83, EDA2=fan_idx`): returns the EC's commanded PWM byte (`0x00..0xFF`) for fan `0` (CPU) or fan `1` (GPU).
    - `\_SB.PC00.LPCB.EC0.ST84(fan_idx, pwm)` (`CMD=0xFF, EDA1=0x84, EDA2=fan_idx, EDA3=pwm`): writes a per-fan PWM byte (`0x00..0xFF`) directly to the EC.
-   - `\_SB.PC00.LPCB.EC0.STCC(0x00, 0x27)`: returns the GPU die temperature (`TGPU`, in °C) seen by the EC (referenced in `SSDT15` NVIDIA GPS `_DSM`).
+   - `\_SB.PC00.LPCB.EC0.STCC(0x00, 0x27)`: returns the EC-configured GPU thermal target ceiling (`TGPU = 0x57 = 87 °C`, referenced in `SSDT15` NVIDIA GPS `_DSM` when `NLIM = 1`), not the instantaneous die temperature (it remains `0x57` even when `nvidia-smi` drops to `67 °C`).
 
 ### Step 3: Read-Only Live EC Probe via `acpi_call`
-Before issuing any write, strictly read-only evaluation on the live system while the GPU was at 87 °C proved the root cause conclusively:
+Before issuing any write, strictly read-only evaluation on the live system while `nvidia-smi` reported `87 °C` proved the root cause conclusively:
 
 ```text
 \_SB.PC00.LPCB.EC0.ST83 0x00       -> 0xff   (CPU fan commanded 100%)
 \_SB.PC00.LPCB.EC0.ST83 0x01       -> 0x0    (GPU fan deliberately commanded 0%!)
-\_SB.PC00.LPCB.EC0.STCC 0x00 0x27  -> 0x57   (87 C: EC sees GPU temperature accurately)
-\_SB.PC00.LPCB.EC0.RP2E 0x98       -> 0x5c   (92 C: EC sees CPU temperature accurately)
+\_SB.PC00.LPCB.EC0.STCC 0x00 0x27  -> 0x57   (87 C: EC GPU thermal ceiling TGPU)
+\_SB.PC00.LPCB.EC0.RP2E 0x98       -> 0x5c   (92 C: EC live CPU temperature ECPU)
 \_SB.PC00.LPCB.EC0.RRAM 0xCC 0x10  -> 0x8b   (bit 0x02 dual-fan present, plus other flags 0x88)
 \_SB.PC00.LPCB.EC0.RRAM 0xCC 0x30  -> 0xc5   (bit 0x40 full-speed set, plus other flags 0x85)
 \_SB.PC00.LPCB.EC0.RTAH 0x00       -> 0x272d (10 029 RPM)

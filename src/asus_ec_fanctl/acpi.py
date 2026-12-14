@@ -105,7 +105,7 @@ class ProbeReport:
     st83_fan1: int | None = None
     rtah_fan0: int | None = None
     rtah_fan1: int | None = None
-    ec_gpu_temp_c: int | None = None
+    ec_gpu_limit_c: int | None = None
     ec_cpu_temp_c: int | None = None
     ram_0x10: int | None = None
     ram_0x30: int | None = None
@@ -180,9 +180,9 @@ class AsusEcAcpi:
                 # Optional extra read-only telemetry (non-fatal if absent on other models)
                 report.rtah_fan0 = self._eval_int(f"{candidate}.RTAH", 0x00)
                 report.rtah_fan1 = self._eval_int(f"{candidate}.RTAH", 0x01)
-                gpu_t = self._eval_int(f"{candidate}.STCC", 0x00, 0x27)
-                if gpu_t is not None and 0 < gpu_t < 130:
-                    report.ec_gpu_temp_c = gpu_t
+                gpu_lim = self._eval_int(f"{candidate}.STCC", 0x00, 0x27)
+                if gpu_lim is not None and 0 < gpu_lim < 130:
+                    report.ec_gpu_limit_c = gpu_lim
                 cpu_t = self._eval_int(f"{candidate}.RP2E", 0x98)
                 if cpu_t is not None and 0 < cpu_t < 130:
                     report.ec_cpu_temp_c = cpu_t
@@ -214,8 +214,8 @@ class AsusEcAcpi:
         if raw.lower().startswith("error"):
             raise AcpiError(f"ST84 failed for fan {fan_index}: {raw}")
 
-    def read_ec_gpu_temp_c(self) -> int | None:
-        """Read GPU temperature in Celsius as seen by the EC via STCC(0x00, 0x27)."""
+    def read_ec_gpu_limit_c(self) -> int | None:
+        """Read EC GPU thermal target ceiling (TGPU, in C) via STCC(0x00, 0x27)."""
         val = self._eval_int(f"{self.ec_path}.STCC", 0x00, 0x27)
         if val is not None and 0 < val < 130:
             return val

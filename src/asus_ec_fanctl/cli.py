@@ -84,7 +84,7 @@ def cmd_probe(args: argparse.Namespace) -> int:
             "st83_fan1": report.st83_fan1,
             "rtah_fan0": report.rtah_fan0,
             "rtah_fan1": report.rtah_fan1,
-            "ec_gpu_temp_c": report.ec_gpu_temp_c,
+            "ec_gpu_limit_c": report.ec_gpu_limit_c,
             "ec_cpu_temp_c": report.ec_cpu_temp_c,
             "ram_0x10": report.ram_0x10,
             "ram_0x30": report.ram_0x30,
@@ -106,7 +106,7 @@ def cmd_probe(args: argparse.Namespace) -> int:
     print(f"  ST83(1) GPU PWM : {_fmt_hex(report.st83_fan1)}")
     print(f"  RTAH(0) CPU RPM : {report.rtah_fan0 if report.rtah_fan0 is not None else 'n/a'}")
     print(f"  RTAH(1) GPU RPM : {report.rtah_fan1 if report.rtah_fan1 is not None else 'n/a'}")
-    print(f"  EC GPU Temp     : {f'{report.ec_gpu_temp_c} C' if report.ec_gpu_temp_c is not None else 'n/a'}")
+    print(f"  EC GPU Limit    : {f'{report.ec_gpu_limit_c} C' if report.ec_gpu_limit_c is not None else 'n/a'}")
     print(f"  EC CPU Temp     : {f'{report.ec_cpu_temp_c} C' if report.ec_cpu_temp_c is not None else 'n/a'}")
     print(f"  RRAM 0x10       : {_fmt_hex(report.ram_0x10)}")
     print(f"  RRAM 0x30       : {_fmt_hex(report.ram_0x30)}")

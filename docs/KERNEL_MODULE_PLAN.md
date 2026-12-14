@@ -4,12 +4,12 @@
 
 ## Goals
 
-1. **Zero `acpi_call` dependency:** Call `ST83`, `ST84`, `RTAH`, and `STCC` directly inside the kernel via `acpi_evaluate_integer()` after resolving the `EC0` handle with `acpi_get_handle()`.
+1. **Zero `acpi_call` dependency:** Call `ST83`, `ST84`, `RTAH`, and `RP2E` directly inside the kernel via `acpi_evaluate_integer()` after resolving the `EC0` handle with `acpi_get_handle()`.
 2. **Standard `hwmon` interface** (`hwmon_device_register_with_info()`):
    - `fan1_input`, `fan2_input` (RPM via `RTAH` or delegated to `asus-nb-wmi`)
    - `pwm1`, `pwm2` (`0..255` read via `ST83`, written via `ST84`)
    - `pwm1_enable`, `pwm2_enable` (`1` = manual PWM keepalive, `2` = BIOS auto)
-   - `temp1_input` (EC GPU temperature via `STCC(0, 0x27)` in millidegrees C)
+   - `temp1_input` (EC CPU temperature `ECPU` via `RP2E(0x98)` in millidegrees C)
 3. **In-kernel EC watchdog keepalive:** Use a `struct delayed_work` (200 ms period) active **only** while `pwm1_enable == 1` or `pwm2_enable == 1`, cancelled cleanly on module unload, `pwm*_enable = 2`, or PM suspend (and restarted on resume).
 4. **Strict DMI allowlist + `force=1` module parameter:** Only bind automatically on confirmed models (starting with `ASUSTeK COMPUTER INC.` / `UX8402ZE`), while allowing owners of sibling Zenbook/ProArt models to test safely with `modprobe asus_ec_fan force=1` after verifying `ST83`.
 5. **Userspace compatibility:** Once `pwm1`/`pwm2` are standard `hwmon` attributes, standard tools (`lm-sensors`, `fancontrol`, `CoolerControl`, KDE/GNOME widgets) work out of the box.

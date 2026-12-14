@@ -112,7 +112,7 @@ def test_probe_is_strictly_read_only_and_collects_telemetry(tmp_path: Path) -> N
     assert report.dmi["board_name"] == "UX8402ZE"
     assert report.st83_fan0 == 0xFF
     assert report.st83_fan1 == 0x00
-    assert report.ec_gpu_temp_c == 87
+    assert report.ec_gpu_limit_c == 87
     assert report.ec_cpu_temp_c == 92
     assert report.ram_0x10 == 0x8B
     assert report.ram_0x30 == 0xC5

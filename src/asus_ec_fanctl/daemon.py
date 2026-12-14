@@ -156,12 +156,12 @@ def run_daemon(
                 last_temp_ts = now
                 if mode.control_gpu:
                     nv = read_nvidia_telemetry()
-                    gpu_temp = nv.temp_c if nv.temp_c is not None else controller.read_ec_gpu_temp_c()
+                    gpu_temp = nv.temp_c
                     if gpu_temp is not None:
                         pct = gpu_curve.step(float(gpu_temp))
                         cur_gpu_pct = pct if pct > 0 else None
                     else:
-                        # Safe fallback if GPU temperature cannot be read: keep BIOS auto
+                        # GPU suspended or unavailable -> keep BIOS auto
                         cur_gpu_pct = None
                 else:
                     cur_gpu_pct = None

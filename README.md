@@ -14,7 +14,7 @@ On several dual-fan ASUS laptops (such as the **Zenbook Pro 14 Duo OLED `UX8402Z
 |---|---:|---:|---:|---:|---:|
 | Linux default (`asus-nb-wmi` AUTO) | 2 300–5 700 RPM | **0 RPM** | **88–89 °C** | 18.6 W | **210 MHz** (throttled) |
 | Linux `echo 0 > pwm2_enable` | 10 000 RPM | **0 RPM** | **87–89 °C** | 18.6 W | **210 MHz** (throttled) |
-| **`asus-ec-fanctl max`** | **10 000 RPM** | **10 400 RPM** | **68–69 °C** | **26.5 W** | **1 380 MHz** (+550%) |
+| **`asus-ec-fanctl max`** | **10 000 RPM** | **10 400 RPM** | **67–70 °C** | **29–31 W** | **1 537–1 732 MHz** (+700%) |
 
 ---
 
@@ -23,7 +23,7 @@ On several dual-fan ASUS laptops (such as the **Zenbook Pro 14 Duo OLED `UX8402Z
 Disassembling the `UX8402ZE` ACPI DSDT revealed two facts (full details in [docs/TECHNICAL_NOTES.md](docs/TECHNICAL_NOTES.md)):
 
 1. Both WMI device IDs used by Linux's `asus-nb-wmi` (`0x00110013` for `pwm1_enable` and `0x00110014` for `pwm2_enable`) flip the **exact same bit (`0x40`) in EC RAM `0x30`** (`WRAM(0xCD, 0x30, val | 0x40)`), which only ramps `fan1`.
-2. Live read-only probing proved the EC accurately reads the GPU die temperature (`STCC(0x00, 0x27) = 0x57` → 87 °C) while deliberately commanding **`ST83(1) = 0x00`** (0% PWM) to `fan2`.
+2. Live read-only probing proved the EC deliberately commands **`ST83(1) = 0x00`** (0% PWM) to `fan2` even while the GPU hits its `87 °C` thermal throttle limit (`STCC(0x00, 0x27) = 0x57`) and the CPU sits at `92 °C` (`RP2E(0x98) = 0x5c`).
 3. Calling the BIOS's internal per-fan method **`EC0.ST84(fan_idx, pwm)`** (`0` = CPU, `1` = GPU, `0x00..0xFF`) immediately drives both fans up to ~10 400 RPM. The EC's internal ~0.5–1 s thermal loop acts as a **built-in hardware watchdog**, reclaiming control automatically if software stops — so a lightweight 200 ms keepalive daemon (<0.1% CPU) keeps speeds rock-steady while remaining fail-safe.
 
 ---
